@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vértice Imóveis · Seu próximo endereço em Goiânia (modelo)</title>
+<meta name="description" content="Imóveis para alugar e comprar em Goiânia: casas, apartamentos e lotes. Conte como você quer morar e veja o que já está pronto. Empresa fictícia, modelo de portfólio.">
+<!-- Modelo de portfólio com empresa fictícia: não deve aparecer no Google. -->
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Vértice Imóveis · Seu próximo endereço em Goiânia (modelo)">
+<meta property="og:description" content="Imóveis para alugar e comprar em Goiânia: casas, apartamentos e lotes. Conte como você quer morar e veja o que já está pronto. Empresa fictícia, modelo de portfólio.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F7F9FA">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<!-- Baixa as páginas dos links antes do clique: a troca fica instantânea, sem tela branca. -->
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"*.html*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="pg-inicio">
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-dentro">
+    <a class="marca" href="index.html" aria-label="Vértice Imóveis, página inicial">
+      <svg class="marca-vertice" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 29h12z" fill="currentColor"/><path d="M16 3l12 26H16z" fill="currentColor" opacity=".42"/></svg>
+      <span class="marca-textos"><span class="marca-nome">Vértice</span><span class="marca-sub">Imóveis</span></span>
+    </a>
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="menu-botao-linhas" aria-hidden="true"></span><span class="menu-botao-texto">Menu</span>
+    </button>
+    <nav id="menu-principal" class="menu" aria-label="Menu principal">
+      <a href="alugar.html">Alugar</a>
+      <a href="comprar.html">Comprar</a>
+      <a href="lotes.html">Lotes</a>
+      <a href="anunciar.html">Anunciar meu imóvel</a>
+      <a href="a-imobiliaria.html">A imobiliária</a>
+      <a href="contato.html">Fale conosco</a>
+      <a class="menu-fav" href="favoritos.html" aria-label="Favoritos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        <span class="menu-fav-texto">Favoritos</span><span class="menu-fav-n" data-fav-contador hidden>0</span>
+      </a>
+      <a class="menu-painel" href="painel/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Área da imobiliária</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+<!-- Entrada: aparece só na primeira visita. É decoração: o conteúdo de verdade (as 4 opções) já está na página. -->
+<div class="entrada" id="entrada" hidden>
+  <div class="entrada-cena" aria-hidden="true">
+    <!-- Vídeo da entrada (Firefly): fachada → porta → recepção. O src é escolhido no inicio.js (celular usa o menor). -->
+    <video class="entrada-video" muted playsinline preload="none" poster="imagens/cenas/k1-fachada.webp"></video>
+  </div>
+  <div class="entrada-nome" aria-hidden="true">
+    <div class="entrada-quadro"><strong class="entrada-placa">Vértice Imóveis</strong></div>
+    <span class="entrada-lema">Goiânia · seu próximo endereço</span>
+  </div>
+  <button class="btn btn-escuro entrada-pular" type="button" >Pular a entrada</button>
+</div>
+
+<section class="recepcao" aria-label="O que você procura?">
+  <nav class="portas" aria-label="O que você procura?">
+    <a class="porta porta-principal porta-alugar" href="alugar.html">
+      <span class="porta-vao"><img src="imagens/cenas/k4-setor-aluguel-p.webp" srcset="imagens/cenas/k4-setor-aluguel-p.webp 760w, imagens/cenas/k4-setor-aluguel.webp 1376w" sizes="(min-width: 861px) 30vw, 50vw" alt="" width="760" height="424" style="object-position:50% 60%"></span>
+      <span class="porta-placa"><strong>Alugar</strong><span data-contar="aluguel">Casas, apês e kitnets</span></span>
+    </a>
+    <a class="porta porta-comprar" href="comprar.html">
+      <span class="porta-vao"><img src="imagens/cenas/k5-setor-venda-p.webp" srcset="imagens/cenas/k5-setor-venda-p.webp 760w, imagens/cenas/k5-setor-venda.webp 1376w" sizes="(min-width: 861px) 30vw, 50vw" alt="" width="760" height="424" style="object-position:50% 70%"></span>
+      <span class="porta-placa"><strong>Comprar casa ou apê</strong><span data-contar="compra">Prontos para morar</span></span>
+    </a>
+    <a class="porta porta-lotes" href="lotes.html">
+      <span class="porta-vao"><img src="imagens/cenas/k6-setor-lotes-p.webp" srcset="imagens/cenas/k6-setor-lotes-p.webp 760w, imagens/cenas/k6-setor-lotes.webp 1376w" sizes="(min-width: 861px) 30vw, 50vw" alt="" width="760" height="424" style="object-position:50% 65%"></span>
+      <span class="porta-placa"><strong>Comprar lote</strong><span data-contar="lotes">Para construir ou investir</span></span>
+    </a>
+    <a class="porta porta-anunciar" href="anunciar.html">
+      <span class="porta-vao"><img src="imagens/cenas/k2-porta-p.webp" srcset="imagens/cenas/k2-porta-p.webp 760w, imagens/cenas/k2-porta.webp 1376w" sizes="(min-width: 861px) 30vw, 50vw" alt="" width="760" height="424" style="object-position:50% 55%"></span>
+      <span class="porta-placa"><strong>Anunciar meu imóvel</strong><span>Venda ou alugue com a gente</span></span>
+    </a>
+  </nav>
+</section>
+
+<section class="secao envelope novos" aria-labelledby="titulo-recepcao">
+  <div class="novos-cabeca">
+    <div>
+      <p class="olho">Imóveis em Goiânia e região</p>
+      <h1 id="titulo-recepcao">Seu próximo endereço</h1>
+    </div>
+    <div>
+      <p>Conte como você quer morar, a gente mostra o que já está pronto. Escolha uma porta acima ou comece pelos que acabaram de chegar.</p>
+      <button class="recepcao-rever" type="button" id="rever-entrada">Ver a entrada de novo</button>
+    </div>
+  </div>
+  <div class="titulo-linha">
+    <h2 id="titulo-novos" class="olho" style="margin:0">Recém-chegados</h2>
+    <a class="btn btn-contorno" href="alugar.html">Ver todos para alugar</a>
+  </div>
+  <div class="lista-cards" id="novos"></div>
+</section>
+
+<section class="secao envelope faixa" aria-labelledby="titulo-sede">
+  <figure class="faixa-figura">
+    <img class="foto" src="imagens/cenas/k3-recepcao.webp" alt="Recepção da Vértice Imóveis: saguão de pé-direito duplo, piso de pedra clara e quatro portais de vidro com caixilho grafite, um para cada setor" width="1376" height="768" loading="lazy">
+    <figcaption>Imagem ilustrativa. Na versão do cliente entra a foto real da recepção e da equipe.</figcaption>
+  </figure>
+  <div>
+    <p class="olho">A imobiliária</p>
+    <h2 id="titulo-sede">Tudo à vista: o custo do mês já somado e um corretor que conhece o bairro</h2>
+    <p>Desde 2009 no Setor Marista, ajudando famílias a alugar, comprar e vender em Goiânia. Quem atende você conhece o bairro, já visitou o imóvel e responde no WhatsApp.</p>
+    <div class="faixa-numeros">
+      <div><strong>2009</strong><span>no mesmo endereço</span></div>
+      <div><strong>3</strong><span>setores: aluguel, venda e lotes</span></div>
+    </div>
+    <a class="btn btn-escuro" href="a-imobiliaria.html">Conhecer a imobiliária</a>
+  </div>
+</section>
+</main>
+
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <div class="rodape-marca">
+      <span class="marca-nome">Vértice</span><span class="marca-sub">Imóveis</span>
+      <p>Rua Exemplo, 100, Setor Marista, Goiânia-GO<br>CRECI 00000-J (fictício)</p>
+    </div>
+    <nav class="rodape-col" aria-label="Imóveis">
+      <h2>Imóveis</h2>
+      <a href="alugar.html">Alugar</a><a href="comprar.html">Comprar casa ou apê</a><a href="lotes.html">Lotes</a><a href="anunciar.html">Anunciar meu imóvel</a>
+    </nav>
+    <nav class="rodape-col" aria-label="A imobiliária">
+      <h2>A imobiliária</h2>
+      <a href="a-imobiliaria.html">Quem somos</a><a href="contato.html">Fale conosco</a><a href="o-que-preciso-para-alugar.html">O que preciso para alugar</a><a href="favoritos.html">Meus favoritos</a>
+    </nav>
+    <nav class="rodape-col" aria-label="Privacidade">
+      <h2>Privacidade</h2>
+      <a href="privacidade.html">Política de privacidade</a><a href="termos.html">Termos de uso</a><a href="#" data-abrir-cookies>Cookies</a><a href="painel/index.html">Área da imobiliária</a>
+    </nav>
+  </div>
+  <p class="rodape-ficticia">A Vértice Imóveis é uma empresa fictícia. Nomes, contatos, CRECI e imóveis são exemplos, e as imagens são ilustrativas.
+    <a href="https://bonidigital.com.br" target="_blank" rel="noopener noreferrer">Site por Boni Digital Studio</a></p>
+</footer>
+
+<!-- Aviso de cookies: estatística e marketing só depois do "Aceitar" (LGPD). -->
+<section id="cookies" class="cookies" aria-label="Aviso de cookies" hidden>
+  <p>Usamos cookies essenciais para o site funcionar. Com a sua permissão, também usamos cookies de estatística, para entender o que as pessoas procuram. <a href="privacidade.html#cookies">Saiba mais</a></p>
+  <div class="cookies-opcoes" hidden>
+    <label><input type="checkbox" checked disabled> Essenciais (sempre ligados)</label>
+    <label><input type="checkbox" id="ck-estatistica"> Estatística</label>
+    <label><input type="checkbox" id="ck-marketing"> Marketing</label>
+    <button type="button" class="btn btn-escuro" data-cookies="salvar">Salvar escolha</button>
+  </div>
+  <div class="cookies-botoes">
+    <button type="button" class="btn btn-escuro" data-cookies="aceitar">Aceitar</button>
+    <button type="button" class="btn btn-escuro" data-cookies="recusar">Recusar</button>
+    <button type="button" class="btn btn-escuro" data-cookies="escolher">Escolher</button>
+  </div>
+</section>
+
+<dialog id="dialogo-modelo" class="dialogo" aria-labelledby="dialogo-titulo">
+  <h2 id="dialogo-titulo"></h2>
+  <p class="dialogo-texto"></p>
+  <form method="dialog"><button class="btn btn-destaque">Entendi</button></form>
+</dialog>
+
+<script src="js/dados.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/inicio.js"></script>
+</body>
+</html>

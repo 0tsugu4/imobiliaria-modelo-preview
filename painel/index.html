@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Área da imobiliária · Vértice Imóveis (modelo)</title>
+<meta name="description" content="Painel demonstrativo da Vértice Imóveis: cadastro de imóveis, fotos, contatos e usuários por perfil.">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#1B2226">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../css/site.css">
+<link rel="stylesheet" href="../css/painel.css">
+</head>
+<body class="pg-painel">
+
+<!-- ---------- Entrar ---------- -->
+<main id="tela-entrar" class="entrar" hidden>
+  <div class="entrar-caixa">
+    <a class="marca" href="../index.html" aria-label="Voltar ao site da Vértice Imóveis">
+      <svg class="marca-vertice" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 29h12z" fill="currentColor"/><path d="M16 3l12 26H16z" fill="currentColor" opacity=".42"/></svg>
+      <span class="marca-textos"><span class="marca-nome">Vértice</span><span class="marca-sub">Área da imobiliária</span></span>
+    </a>
+    <h1>Entrar no painel</h1>
+    <p class="aviso-demo">Modo demonstração: escolha um perfil para ver o que cada pessoa da equipe enxerga. Nada sai deste navegador.</p>
+    <form id="form-entrar">
+      <div class="campo"><label for="en-email">E-mail</label><input id="en-email" type="email" value="equipe@vertice.exemplo" autocomplete="username"></div>
+      <div class="campo"><label for="en-senha">Senha</label><input id="en-senha" type="password" value="demonstracao" autocomplete="current-password"></div>
+      <label class="aceite"><input type="checkbox" checked> <span>Manter conectado neste aparelho</span></label>
+      <fieldset class="pergunta" style="border:0;padding:0">
+        <legend>Entrar como</legend>
+        <div class="perfis">
+          <label class="perfil"><input type="radio" name="perfil" value="admin" checked><span><strong>Administrador geral</strong>Tudo: aluguel, venda, contatos e usuários</span></label>
+          <label class="perfil"><input type="radio" name="perfil" value="vendas"><span><strong>Vendas</strong>Só imóveis à venda e lotes</span></label>
+          <label class="perfil"><input type="radio" name="perfil" value="aluguel"><span><strong>Aluguel</strong>Só imóveis para alugar</span></label>
+        </div>
+      </fieldset>
+      <button class="btn btn-destaque" type="submit">Entrar</button>
+    </form>
+    <p class="entrar-voltar"><a href="../index.html">← Voltar ao site</a></p>
+  </div>
+</main>
+
+<!-- ---------- Painel ---------- -->
+<div id="tela-painel" class="painel" hidden>
+  <header class="painel-topo">
+    <a class="marca" href="#hoje" aria-label="Painel, início">
+      <svg class="marca-vertice" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 29h12z" fill="currentColor"/><path d="M16 3l12 26H16z" fill="currentColor" opacity=".42"/></svg>
+      <span class="marca-textos"><span class="marca-nome">Vértice</span><span class="marca-sub">Painel</span></span>
+    </a>
+    <p class="painel-quem"><span id="quem-perfil"></span> · <span class="aviso-demo-curto">modo demonstração</span></p>
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="painel-menu"><span class="menu-botao-linhas" aria-hidden="true"></span><span class="menu-botao-texto">Menu</span></button>
+  </header>
+  <nav class="painel-menu" id="painel-menu" aria-label="Menu do painel">
+    <a href="#hoje" data-rota="hoje">O que fazer hoje</a>
+    <a href="#imoveis" data-rota="imoveis">Imóveis</a>
+    <a href="#novo" data-rota="novo" class="painel-menu-novo">+ Cadastrar imóvel</a>
+    <a href="#contatos" data-rota="contatos">Contatos <span class="painel-n" id="n-contatos"></span></a>
+    <a href="#usuarios" data-rota="usuarios" data-so-admin>Usuários</a>
+    <hr>
+    <a href="../index.html">Ver o site</a>
+    <button type="button" id="restaurar" class="painel-link">Restaurar exemplo</button>
+    <button type="button" id="sair" class="painel-link">Sair</button>
+  </nav>
+  <main class="painel-conteudo" id="conteudo" tabindex="-1"></main>
+</div>
+
+<dialog id="dialogo-modelo" class="dialogo" aria-labelledby="dialogo-titulo">
+  <h2 id="dialogo-titulo"></h2>
+  <p class="dialogo-texto"></p>
+  <form method="dialog"><button class="btn btn-destaque">Entendi</button></form>
+</dialog>
+
+<script src="../js/dados.js"></script>
+<script src="../js/comum.js"></script>
+<script src="../js/painel.js"></script>
+</body>
+</html>

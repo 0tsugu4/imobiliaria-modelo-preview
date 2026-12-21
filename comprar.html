@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comprar casa ou apartamento em Goiânia · Vértice Imóveis (modelo)</title>
+<meta name="description" content="Casas e apartamentos prontos à venda em Goiânia. Escolha a parcela que cabe no bolso e veja o que combina. Empresa fictícia, modelo de portfólio.">
+<!-- Modelo de portfólio com empresa fictícia: não deve aparecer no Google. -->
+<meta name="robots" content="noindex, nofollow">
+<meta property="og:title" content="Comprar casa ou apartamento em Goiânia · Vértice Imóveis (modelo)">
+<meta property="og:description" content="Casas e apartamentos prontos à venda em Goiânia. Escolha a parcela que cabe no bolso e veja o que combina. Empresa fictícia, modelo de portfólio.">
+<meta property="og:type" content="website">
+<meta name="theme-color" content="#F7F9FA">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,500..700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css">
+<!-- Baixa as páginas dos links antes do clique: a troca fica instantânea, sem tela branca. -->
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"*.html*"},"eagerness":"moderate"}]}</script>
+</head>
+<body class="pg-caminho caminho-compra">
+<a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+
+<header class="topo">
+  <div class="topo-dentro">
+    <a class="marca" href="index.html" aria-label="Vértice Imóveis, página inicial">
+      <svg class="marca-vertice" viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 4 29h12z" fill="currentColor"/><path d="M16 3l12 26H16z" fill="currentColor" opacity=".42"/></svg>
+      <span class="marca-textos"><span class="marca-nome">Vértice</span><span class="marca-sub">Imóveis</span></span>
+    </a>
+    <button class="menu-botao" type="button" aria-expanded="false" aria-controls="menu-principal">
+      <span class="menu-botao-linhas" aria-hidden="true"></span><span class="menu-botao-texto">Menu</span>
+    </button>
+    <nav id="menu-principal" class="menu" aria-label="Menu principal">
+      <a href="alugar.html">Alugar</a>
+      <a href="comprar.html">Comprar</a>
+      <a href="lotes.html">Lotes</a>
+      <a href="anunciar.html">Anunciar meu imóvel</a>
+      <a href="a-imobiliaria.html">A imobiliária</a>
+      <a href="contato.html">Fale conosco</a>
+      <a class="menu-fav" href="favoritos.html" aria-label="Favoritos">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>
+        <span class="menu-fav-texto">Favoritos</span><span class="menu-fav-n" data-fav-contador hidden>0</span>
+      </a>
+      <a class="menu-painel" href="painel/index.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Área da imobiliária</a>
+    </nav>
+  </div>
+</header>
+
+<main id="conteudo" tabindex="-1">
+<section class="cabeca-caminho">
+  <div class="envelope">
+    <p class="olho" style="color:inherit;opacity:.85">Seu próximo endereço</p>
+    <h1>Comprar casa ou apê</h1><p>Imóveis prontos para morar. Diga quanto cabe por mês e a gente mostra até onde dá para ir.</p>
+    
+  </div>
+</section>
+
+<div class="envelope busca">
+  <form class="perguntas" id="perguntas" aria-label="Perguntas para filtrar os imóveis">
+    <fieldset class="pergunta">
+      <legend>Casa ou apartamento?</legend>
+      <div class="opcoes"><label class="opcao"><input type="radio" name="tipo" value="tanto" checked><span>Tanto faz</span></label><label class="opcao"><input type="radio" name="tipo" value="casa"><span>Casa</span></label><label class="opcao"><input type="radio" name="tipo" value="apartamento"><span>Apartamento</span></label><label class="opcao"><input type="radio" name="tipo" value="casa-condominio"><span>Casa em condomínio</span></label></div>
+    </fieldset>
+    <fieldset class="pergunta">
+      <legend>Quem vai morar?</legend>
+      <div class="opcoes"><label class="opcao"><input type="radio" name="quem" value="tanto" checked><span>Tanto faz</span></label><label class="opcao"><input type="radio" name="quem" value="so"><span>Só eu</span></label><label class="opcao"><input type="radio" name="quem" value="casal"><span>Casal</span></label><label class="opcao"><input type="radio" name="quem" value="familia"><span>Família com filhos</span></label></div>
+    </fieldset>
+    <fieldset class="pergunta">
+      <legend>Quanto cabe por mês na parcela?</legend>
+      <p class="ajuda">Estimativa com 20% de entrada, 30 anos e juros de 11% ao ano. O banco confirma o valor.</p>
+      <div class="faixa-valor">
+        <output id="saida-parcela" for="parcela">Tanto faz</output>
+        <input type="range" id="parcela" name="parcela" min="1500" max="20000" step="250" value="20000">
+        <small id="saida-parcela-preco">Arraste para a esquerda para limitar o valor.</small>
+      </div>
+    </fieldset>
+    <fieldset class="pergunta">
+      <legend>O que não pode faltar?</legend>
+      <div class="opcoes"><label class="opcao"><input type="checkbox" name="carac" value="quintal"><span>Quintal</span></label><label class="opcao"><input type="checkbox" name="carac" value="suite"><span>Suíte</span></label><label class="opcao"><input type="checkbox" name="carac" value="piscina"><span>Piscina</span></label><label class="opcao"><input type="checkbox" name="carac" value="gourmet"><span>Área gourmet</span></label><label class="opcao"><input type="checkbox" name="carac" value="varanda"><span>Varanda</span></label><label class="opcao"><input type="checkbox" name="carac" value="condominio"><span>Condomínio fechado</span></label></div>
+    </fieldset>
+  </form>
+
+  <aside class="vitrine" aria-label="Resumo da busca">
+    <p class="contador" aria-live="polite"><strong id="contador-n">0</strong><span id="contador-texto">casas e apês à venda</span></p>
+    <div class="mosaico" id="mosaico" aria-hidden="true"></div>
+    <div class="sem-resultado" id="sem-resultado" hidden></div>
+    <div class="vitrine-acoes">
+      <a class="btn btn-destaque" href="#resultados" id="ver-agora">Ver os imóveis</a>
+      <button class="btn btn-contorno" type="button" id="limpar">Começar de novo</button>
+    </div>
+    <p class="vitrine-nota">A cada resposta, as fotos que não servem saem da vitrine.</p>
+  </aside>
+</div>
+
+<section class="envelope resultados" id="resultados" aria-labelledby="titulo-resultados" tabindex="-1">
+  <h2 id="titulo-resultados">Imóveis que combinam com você</h2>
+  <div class="lista-cards" id="lista"></div>
+
+  <div class="me-avise" id="me-avise">
+    <div>
+      <p class="olho">Não achou?</p>
+      <h2>Me avise quando chegar um assim</h2>
+      <p>Guardamos as suas respostas. Quando entrar um imóvel que combine, mandamos no seu WhatsApp.</p>
+    </div>
+    <form data-modelo="Pedido guardado" data-modelo-texto="No site de verdade, o pedido vai para o painel da imobiliária. Quando a equipe cadastrar um imóvel que combine com as suas respostas, o painel avisa: &quot;Este imóvel combina com 1 pedido&quot;, e o corretor manda para você com um toque.">
+      <div class="campo"><label for="av-nome">Seu nome</label><input id="av-nome" name="nome" autocomplete="name" required></div>
+      <div class="campo"><label for="av-zap">WhatsApp</label><input id="av-zap" name="whatsapp" type="tel" inputmode="tel" autocomplete="tel" placeholder="(62) 9 0000-0000" required></div>
+      <label class="aceite"><input type="checkbox" required> <span>Li e aceito a <a href="privacidade.html">Política de privacidade</a>.</span></label>
+      <button class="btn btn-escuro" type="submit">Quero ser avisado</button>
+    </form>
+  </div>
+
+  <div class="atalhos">
+    <form id="por-codigo" class="campo-codigo">
+      <div class="campo"><label for="codigo">Já tem o código do imóvel?</label><input id="codigo" name="c" placeholder="Ex.: AL-101" autocapitalize="characters"></div>
+      <button class="btn btn-contorno" type="submit">Abrir</button>
+    </form>
+  </div>
+</section>
+
+<div class="barra-celular" aria-hidden="true"><span><strong id="barra-n">0</strong> combinam</span><a class="btn btn-destaque" href="#resultados" tabindex="-1">Ver</a></div>
+</main>
+
+<footer class="rodape">
+  <div class="rodape-dentro">
+    <div class="rodape-marca">
+      <span class="marca-nome">Vértice</span><span class="marca-sub">Imóveis</span>
+      <p>Rua Exemplo, 100, Setor Marista, Goiânia-GO<br>CRECI 00000-J (fictício)</p>
+    </div>
+    <nav class="rodape-col" aria-label="Imóveis">
+      <h2>Imóveis</h2>
+      <a href="alugar.html">Alugar</a><a href="comprar.html">Comprar casa ou apê</a><a href="lotes.html">Lotes</a><a href="anunciar.html">Anunciar meu imóvel</a>
+    </nav>
+    <nav class="rodape-col" aria-label="A imobiliária">
+      <h2>A imobiliária</h2>
+      <a href="a-imobiliaria.html">Quem somos</a><a href="contato.html">Fale conosco</a><a href="o-que-preciso-para-alugar.html">O que preciso para alugar</a><a href="favoritos.html">Meus favoritos</a>
+    </nav>
+    <nav class="rodape-col" aria-label="Privacidade">
+      <h2>Privacidade</h2>
+      <a href="privacidade.html">Política de privacidade</a><a href="termos.html">Termos de uso</a><a href="#" data-abrir-cookies>Cookies</a><a href="painel/index.html">Área da imobiliária</a>
+    </nav>
+  </div>
+  <p class="rodape-ficticia">A Vértice Imóveis é uma empresa fictícia. Nomes, contatos, CRECI e imóveis são exemplos, e as imagens são ilustrativas.
+    <a href="https://bonidigital.com.br" target="_blank" rel="noopener noreferrer">Site por Boni Digital Studio</a></p>
+</footer>
+
+<!-- Aviso de cookies: estatística e marketing só depois do "Aceitar" (LGPD). -->
+<section id="cookies" class="cookies" aria-label="Aviso de cookies" hidden>
+  <p>Usamos cookies essenciais para o site funcionar. Com a sua permissão, também usamos cookies de estatística, para entender o que as pessoas procuram. <a href="privacidade.html#cookies">Saiba mais</a></p>
+  <div class="cookies-opcoes" hidden>
+    <label><input type="checkbox" checked disabled> Essenciais (sempre ligados)</label>
+    <label><input type="checkbox" id="ck-estatistica"> Estatística</label>
+    <label><input type="checkbox" id="ck-marketing"> Marketing</label>
+    <button type="button" class="btn btn-escuro" data-cookies="salvar">Salvar escolha</button>
+  </div>
+  <div class="cookies-botoes">
+    <button type="button" class="btn btn-escuro" data-cookies="aceitar">Aceitar</button>
+    <button type="button" class="btn btn-escuro" data-cookies="recusar">Recusar</button>
+    <button type="button" class="btn btn-escuro" data-cookies="escolher">Escolher</button>
+  </div>
+</section>
+
+<dialog id="dialogo-modelo" class="dialogo" aria-labelledby="dialogo-titulo">
+  <h2 id="dialogo-titulo"></h2>
+  <p class="dialogo-texto"></p>
+  <form method="dialog"><button class="btn btn-destaque">Entendi</button></form>
+</dialog>
+
+<script src="js/dados.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/caminho.js"></script>
+</body>
+</html>
