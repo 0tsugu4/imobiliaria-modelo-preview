@@ -29,7 +29,7 @@
     timers.forEach(clearTimeout); timers = [];
     entrada.classList.toggle('pulou', pulou === true);
     entrada.classList.add('saindo');
-    const tempo = pulou === true ? 450 : 1400;
+    const tempo = pulou === true ? 450 : 1200;
     if (pulou === true) vEntrada.pause();
     timers.push(setTimeout(() => {
       vEntrada.pause();
@@ -54,11 +54,11 @@
       entrada.classList.add('entrando');
       vEntrada.play().catch(() => timers.push(setTimeout(terminar, 600))); // sem vídeo: segue para a recepção
     }, 1800));
-    timers.push(setTimeout(terminar, 12000));           // trava de segurança (vídeo de 7,7 s)
+    timers.push(setTimeout(terminar, 14000));           // trava de segurança (vídeo de 9,5 s)
   }
-  // Começa a sumir pouco antes do fim, com a câmera ainda andando: a chegada fica suave.
+  // Só começa a sumir no fim, com a porta de vidro já aberta (ela abre devagar nos últimos 4 s).
   vEntrada.addEventListener('timeupdate', () => {
-    if (!entrada.hidden && vEntrada.duration && vEntrada.duration - vEntrada.currentTime < 1.4) terminar();
+    if (!entrada.hidden && vEntrada.duration && vEntrada.duration - vEntrada.currentTime < 0.5) terminar();
   });
   vEntrada.addEventListener('ended', terminar);
   entrada.querySelector('.entrada-pular').addEventListener('click', () => terminar(true));

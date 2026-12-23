@@ -142,7 +142,7 @@ main:focus { outline: none; }
 .entrada-pular { position: absolute; right: 1.25rem; bottom: 1.25rem; z-index: 3; }
 .entrada.entrando .entrada-nome { transition: opacity .7s var(--suave); opacity: 0; animation: none; }
 /* Saída: o vídeo para nas portas de vidro e dissolve para a recepção da página (o saguão das 4 portas). */
-.entrada.saindo { transition: opacity 1.4s ease-in-out; opacity: 0; }
+.entrada.saindo { transition: opacity 1.2s ease-in-out; opacity: 0; }
 .entrada.saindo.pulou { transition-duration: .45s; }
 @keyframes nome-surge { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
