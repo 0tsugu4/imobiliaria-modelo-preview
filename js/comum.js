@@ -19,7 +19,7 @@
   A.ehLote = (i) => ['lote', 'lote-condominio', 'chacara'].includes(i.tipo);
 
   // ---------- ilustrações provisórias ----------
-  // Enquanto as fotos do Firefly não chegam, cada foto é uma ilustração plana com as cores da marca.
+  // Ilustração plana com as cores da marca: só para imóvel sem foto (ex.: cadastrado no painel sem foto).
   const TONS = [
     ['#E8EDEF', '#0E5A63', '#5E7A4A'], ['#F1F4F5', '#3A4A50', '#6E8A55'], ['#DFE6E9', '#16707A', '#4F6B3F'],
     ['#ECEFF0', '#0A3F46', '#7A9460'], ['#E4EAEC', '#2E5F66', '#587548'], ['#F4F6F7', '#1B2226', '#6B8752'],
@@ -89,12 +89,24 @@
           <circle cx="60" cy="70" r="22" fill="#EFC77A"/>`);
     }
   };
-  // Uma foto pode ser o nome de uma cena (ilustração provisória) ou uma foto enviada pelo painel (data:...).
-  A.imagem = (f, tom) => String(f || '').startsWith('data:') ? `<img src="${f}" alt="" loading="lazy">` : A.cena(f, tom);
-  A.foto = (i, n = 0, classe = 'foto') => {
+  // Uma foto pode ser:
+  // - um arquivo de imagens/imoveis/ (foto ilustrativa do Unsplash; o "-p" é a versão de 600 px para telas pequenas);
+  // - uma foto enviada pelo painel (data:...);
+  // - o nome de uma cena (ilustração plana, usada quando o imóvel do painel ainda não tem foto).
+  A.ehArquivo = (f) => /^imagens\/.+\.webp$/.test(String(f || ''));
+  A.imagem = (f, tom, sizes = '(min-width: 861px) 33vw, 100vw') => {
+    f = String(f || '');
+    if (f.startsWith('data:')) return `<img src="${f}" alt="" loading="lazy">`;
+    if (A.ehArquivo(f)) {
+      const p = f.replace(/\.webp$/, '-p.webp');
+      return `<img src="${p}" srcset="${p} 600w, ${f} 1200w" sizes="${sizes}" alt="" loading="lazy" decoding="async" width="1200" height="900">`;
+    }
+    return A.cena(f, tom);
+  };
+  A.foto = (i, n = 0, classe = 'foto', sizes) => {
     const f = (i.fotos && (i.fotos[n] || i.fotos[0])) || 'lote';
-    const real = String(f).startsWith('data:');
-    return `<span class="${classe}">${A.imagem(f, i.tom)}${real ? '' : '<span class="foto-rotulo">ilustração provisória</span>'}</span>`;
+    const rotulo = String(f).startsWith('data:') ? '' : A.ehArquivo(f) ? 'foto ilustrativa' : 'ilustração provisória';
+    return `<span class="${classe}">${A.imagem(f, i.tom, sizes)}${rotulo ? `<span class="foto-rotulo">${rotulo}</span>` : ''}</span>`;
   };
 
   // ---------- favoritos ----------

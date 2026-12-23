@@ -54,7 +54,7 @@ window.MapaBusca = function (form, base) {
   function cartao(i, km) {
     const preco = i.finalidade === 'aluguel' ? `${A.reais(A.custoMes(i))}<small>/mês com tudo</small>` : A.reais(i.preco);
     return `<a class="pino-card" href="imovel.html?c=${encodeURIComponent(i.cod)}">
-      <span class="pino-card-foto">${A.imagem(i.fotos[0], i.tom)}</span>
+      <span class="pino-card-foto">${A.imagem(i.fotos[0], i.tom, '240px')}</span>
       <span class="pino-card-tipo">${A.esc(A.nomeTipo[i.tipo])} · ${A.esc(i.bairro)}</span>
       <strong class="pino-card-titulo">${A.esc(i.titulo)}</strong>
       <span class="pino-card-preco">${preco}</span>

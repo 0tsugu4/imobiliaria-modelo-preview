@@ -216,7 +216,7 @@
     const itens = ['título de 10 a 100 letras', 'descrição com 50 letras ou mais', 'pelo menos 5 fotos', 'CEP', 'bairro', 'valor'];
     $('#checklist').innerHTML = itens.map((t) => `<li class="${f.some((x) => x.startsWith(t.split(' (')[0])) ? '' : 'ok'}">${t}${t.startsWith('pelo') ? ` (tem ${r.fotos.length})` : ''}</li>`).join('');
     $('#fotos-envio').innerHTML = r.fotos.map((foto, k) => `<div class="foto-item${k === 0 ? ' capa' : ''}">
-        <span class="foto">${A.imagem(foto, r.tom + k)}</span>${k === 0 ? '<span class="foto-capa">Capa</span>' : ''}
+        <span class="foto">${A.imagem(foto, r.tom + k, '160px')}</span>${k === 0 ? '<span class="foto-capa">Capa</span>' : ''}
         ${r.escuras && r.escuras.includes(foto.slice(-40)) ? '<span class="foto-escura">Foto escura</span>' : ''}
         <div class="foto-botoes"><button type="button" data-mover="${k}|-1" aria-label="Mover a foto ${k + 1} para a esquerda">←</button><button type="button" data-capa="${k}" aria-label="Usar a foto ${k + 1} como capa">★</button><button type="button" data-mover="${k}|1" aria-label="Mover a foto ${k + 1} para a direita">→</button><button type="button" data-tirar-foto="${k}" aria-label="Tirar a foto ${k + 1}">✕</button></div></div>`).join('');
   }

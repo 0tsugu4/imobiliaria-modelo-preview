@@ -22,7 +22,7 @@
 
   // Galeria: capa grande + até 4 fotos.
   const galeria = i.fotos.slice(0, 5).map((f, n) =>
-    `<button type="button" class="${n === 0 ? 'capa' : ''}" data-foto="${n}" aria-label="Ver foto ${n + 1} de ${i.fotos.length} em tela cheia">${A.foto(i, n)}</button>`).join('');
+    `<button type="button" class="${n === 0 ? 'capa' : ''}" data-foto="${n}" aria-label="Ver foto ${n + 1} de ${i.fotos.length} em tela cheia">${A.foto(i, n, 'foto', n === 0 ? '(min-width: 861px) 60vw, 100vw' : '(min-width: 861px) 25vw, 50vw')}</button>`).join('');
 
   // Ficha: só o que existe (nada de "0 m²").
   const ficha = [
@@ -122,7 +122,7 @@
   let atual = 0;
   const mostrar = (n) => {
     atual = (n + i.fotos.length) % i.fotos.length;
-    document.getElementById('visor-foto').innerHTML = A.foto(i, atual);
+    document.getElementById('visor-foto').innerHTML = A.foto(i, atual, 'foto', '100vw');
     document.getElementById('visor-pos').textContent = `${atual + 1} de ${i.fotos.length}`;
   };
   alvo.querySelectorAll('[data-foto]').forEach((b) => b.addEventListener('click', () => { mostrar(+b.dataset.foto); visor.showModal(); }));

@@ -133,7 +133,7 @@
   // ---------- mosaico: todas as fotos dos imóveis deste caminho ----------
   const mosaico = $('mosaico');
   const tiles = [];
-  base.forEach((i) => i.fotos.forEach((f, n) => tiles.push({ cod: i.cod, html: `<span class="foto" data-cod="${i.cod}">${A.imagem(f, i.tom + n)}</span>` })));
+  base.forEach((i) => i.fotos.forEach((f, n) => tiles.push({ cod: i.cod, html: `<span class="foto" data-cod="${i.cod}">${A.imagem(f, i.tom + n, '160px')}</span>` })));
   // Embaralha de forma estável, para as fotos do mesmo imóvel não ficarem juntas.
   tiles.sort((a, b) => ((a.cod.charCodeAt(4) * 7 + a.html.length) % 11) - ((b.cod.charCodeAt(4) * 7 + b.html.length) % 11));
   mosaico.innerHTML = tiles.slice(0, 30).map((t) => t.html).join('');
