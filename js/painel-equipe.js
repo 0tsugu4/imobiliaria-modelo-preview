@@ -2,7 +2,7 @@
    Convida por e-mail (da empresa ou Gmail), a pessoa abre o link e cria a senha.
    O administrador (ou o TI) liga e desliga cada permissão e tira o acesso na hora.
    Demonstração: tudo fica no navegador e nenhuma senha é guardada.
-   No sistema de verdade: Supabase Auth (convite por e-mail) e as travas no banco (RLS). Ver docs/plano/modulo-agente.md. */
+   No sistema de verdade: Supabase Auth (convite por e-mail) e as travas no banco (RLS). Ver docs/plano/whatsapp-no-painel.md. */
 (() => {
   const A = window.ALP;
   const P = window.PAINEL;
@@ -12,7 +12,7 @@
     'Corretor de aluguel': ['aluguel', 'conversas'],
     'Corretor de venda': ['venda', 'conversas'],
     'Corretor completo': ['aluguel', 'venda', 'conversas'],
-    'TI / configuração': ['equipe', 'agente'],
+    'TI / configuração': ['equipe'],
     Administrador: null, // todas
   };
   const novoToken = () => Array.from(crypto.getRandomValues(new Uint32Array(3)), (n) => n.toString(36)).join('');

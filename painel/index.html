@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Área da imobiliária · Vértice Imóveis (modelo)</title>
-<meta name="description" content="Painel demonstrativo da Vértice Imóveis: cadastro de imóveis, fotos, contatos, equipe com permissões por pessoa e o atendimento com agente (opcional).">
+<meta name="description" content="Painel demonstrativo da Vértice Imóveis: cadastro de imóveis, fotos, contatos, equipe com permissões por pessoa e o WhatsApp da imobiliária respondido no próprio painel.">
 <meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#1B2226">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
@@ -54,8 +54,7 @@
     <a href="#imoveis" data-rota="imoveis" data-imoveis>Imóveis</a>
     <a href="#novo" data-rota="novo" class="painel-menu-novo" data-imoveis>+ Cadastrar imóvel</a>
     <a href="#contatos" data-rota="contatos" data-imoveis>Contatos <span class="painel-n" id="n-contatos"></span></a>
-    <a href="#conversas" data-rota="conversas" data-perm="conversas" data-modulo="agente">Conversas <span class="painel-opcional">opcional</span><span class="painel-n" id="n-conversas"></span></a>
-    <a href="#agente" data-rota="agente" data-perm="agente" data-modulo="agente">Agente de atendimento <span class="painel-opcional">opcional</span></a>
+    <a href="#conversas" data-rota="conversas" data-perm="conversas">WhatsApp <span class="painel-n" id="n-conversas" aria-label="conversas sem resposta"></span></a>
     <a href="#equipe" data-rota="equipe" data-perm="equipe">Equipe e permissões</a>
     <hr>
     <a href="../index.html">Ver o site</a>
@@ -86,7 +85,6 @@
 <script src="../js/comum.js"></script>
 <script src="../js/painel.js"></script>
 <script src="../js/painel-equipe.js"></script>
-<script src="../js/painel-agente.js"></script>
 <script src="../js/painel-conversas.js"></script>
 </body>
 </html>

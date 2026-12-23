@@ -98,6 +98,8 @@
     f = String(f || '');
     if (f.startsWith('data:')) return `<img src="${f}" alt="" loading="lazy">`;
     if (A.ehArquivo(f)) {
+      // O painel fica em painel/: lá a foto precisa subir uma pasta.
+      if (document.body.classList.contains('pg-painel')) f = '../' + f;
       const p = f.replace(/\.webp$/, '-p.webp');
       return `<img src="${p}" srcset="${p} 600w, ${f} 1200w" sizes="${sizes}" alt="" loading="lazy" decoding="async" width="1200" height="900">`;
     }
