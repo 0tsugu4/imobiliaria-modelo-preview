@@ -1,11 +1,14 @@
 // Painel demonstrativo da imobiliária. Tudo fica no localStorage deste navegador.
-// No sistema de verdade: login real (Supabase Auth) e a trava por perfil no banco (RLS), não só na tela.
+// No sistema de verdade: login real (Supabase Auth, convite por e-mail) e a trava por permissão no banco (RLS), não só na tela.
+// Este arquivo é o núcleo (entrar, permissões, imóveis, contatos). Cada módulo novo mora no seu arquivo e se
+// registra em window.PAINEL: painel-equipe.js (equipe e convites), painel-agente.js e painel-conversas.js.
 (function () {
   const A = window.ALP;
   const $ = (s, el = document) => el.querySelector(s);
   const CHAVE = 'vertice-painel-imoveis';
   const conteudo = $('#conteudo');
-  const nomesPerfil = { admin: 'Administrador geral', vendas: 'Vendas', aluguel: 'Aluguel' };
+  const P = (window.PAINEL = window.PAINEL || { telas: {} });
+  const nomesSetor = { aluguel: 'Aluguel', vendas: 'Vendas' };
   const nomesSituacao = { publicado: 'No site', rascunho: 'Rascunho', reservado: 'Reservado', fechado: 'Alugado/Vendido', pausado: 'Pausado' };
 
   // ---------- dados ----------
@@ -27,17 +30,53 @@
     { nome: 'Lucas F.', setor: 'vendas', resumo: 'casa com quintal até R$ 500 mil', testa: (i) => i.finalidade === 'venda' && i.tipo === 'casa' && i.carac.includes('quintal') && i.preco <= 500000 },
     { nome: 'Helena A.', setor: 'vendas', resumo: 'lote em condomínio', testa: (i) => i.tipo === 'lote-condominio' },
   ];
-  const usuarios = [
-    { nome: 'Responsável geral (exemplo)', email: 'admin@vertice.exemplo', perfil: 'admin' },
-    { nome: 'Corretor de vendas (exemplo)', email: 'vendas@vertice.exemplo', perfil: 'vendas' },
-    { nome: 'Corretora de aluguel (exemplo)', email: 'aluguel@vertice.exemplo', perfil: 'aluguel' },
+  // ---------- equipe e permissões ----------
+  // Cada pessoa tem as permissões que o administrador marcar (a mesma pessoa pode alugar e vender, por exemplo).
+  P.PERMISSOES = {
+    aluguel: ['Aluguel', 'Imóveis para alugar e os contatos deles'],
+    venda: ['Venda', 'Imóveis à venda, lotes e os contatos deles'],
+    conversas: ['Conversas do WhatsApp', 'Atende pelo painel os clientes do setor dela (módulo opcional)'],
+    agente: ['Configurar o agente', 'Liga a IA e o WhatsApp e ajusta as regras do agente (módulo opcional)'],
+    equipe: ['Equipe e permissões', 'Convida e remove pessoas e muda as permissões (administrador ou TI)'],
+  };
+  const CHAVE_EQUIPE = 'vertice-painel-equipe';
+  const todas = (v) => Object.fromEntries(Object.keys(P.PERMISSOES).map((k) => [k, v]));
+  const EQUIPE_BASE = [
+    { email: 'admin@vertice.exemplo', nome: 'Responsável geral (exemplo)', perm: todas(true), status: 'ativo', dono: true },
+    { email: 'corretor@vertice.exemplo', nome: 'Corretor de aluguel e venda (exemplo)', perm: { ...todas(false), aluguel: true, venda: true, conversas: true }, status: 'ativo' },
+    { email: 'vendas@vertice.exemplo', nome: 'Corretor de vendas (exemplo)', perm: { ...todas(false), venda: true, conversas: true }, status: 'ativo' },
+    { email: 'aluguel@vertice.exemplo', nome: 'Corretora de aluguel (exemplo)', perm: { ...todas(false), aluguel: true, conversas: true }, status: 'ativo' },
+    { email: 'ti@vertice.exemplo', nome: 'TI terceirizado (exemplo)', perm: { ...todas(false), equipe: true, agente: true }, status: 'ativo' },
   ];
+  P.ler = (chave, padrao) => { try { const v = JSON.parse(localStorage.getItem(chave)); return v == null ? padrao : v; } catch { return padrao; } };
+  P.guardar = (chave, valor) => { try { localStorage.setItem(chave, JSON.stringify(valor)); return true; } catch { A.avisar('O modo demonstração chegou ao limite de espaço.'); return false; } };
+  P.equipe = P.ler(CHAVE_EQUIPE, null) || JSON.parse(JSON.stringify(EQUIPE_BASE));
+  P.salvarEquipe = () => P.guardar(CHAVE_EQUIPE, P.equipe);
+  P.restaurarEquipe = () => { P.equipe = JSON.parse(JSON.stringify(EQUIPE_BASE)); P.salvarEquipe(); };
 
-  // ---------- perfil e permissões ----------
-  let perfil = sessionStorage.getItem('vertice-perfil') || localStorage.getItem('vertice-perfil');
-  const pode = (i) => perfil === 'admin' || (perfil === 'vendas' && i.finalidade === 'venda') || (perfil === 'aluguel' && i.finalidade === 'aluguel');
-  const doSetor = (setor) => perfil === 'admin' || perfil === setor;
+  let eu = null;
+  const lerEu = () => { const e = sessionStorage.getItem('vertice-eu') || localStorage.getItem('vertice-eu'); eu = P.equipe.find((u) => u.email === e && u.status === 'ativo') || null; };
+  lerEu();
+  P.eu = () => eu;
+  P.tem = (k) => !!(eu && eu.perm[k]);
+  P.temSetor = (setor) => P.tem(setor === 'vendas' || setor === 'venda' ? 'venda' : 'aluguel');
+  const pode = (i) => P.tem(i.finalidade === 'venda' ? 'venda' : 'aluguel');
+  const doSetor = (setor) => P.temSetor(setor);
   const meus = () => imoveis.filter(pode);
+  P.resumoPerm = (u) => Object.keys(P.PERMISSOES).filter((k) => u.perm[k]).map((k) => P.PERMISSOES[k][0]).join(', ') || 'sem permissões';
+
+  // ---------- módulos opcionais (contratados à parte) ----------
+  const CHAVE_MODULOS = 'vertice-painel-modulos';
+  P.modulos = P.ler(CHAVE_MODULOS, { agente: false });
+  P.salvarModulos = () => P.guardar(CHAVE_MODULOS, P.modulos);
+  P.tempo = (min) => tempo(min);
+  // Pergunta antes de algo que não dá para desfazer (remover pessoa, cancelar convite...). Devolve true ou false.
+  P.confirmar = (titulo, texto, sim = 'Confirmar') => new Promise((ok) => {
+    const d = $('#dialogo-confirmar');
+    d.querySelector('h2').textContent = titulo; d.querySelector('.dialogo-texto').textContent = texto; $('#confirmar-sim').textContent = sim;
+    d.returnValue = ''; d.addEventListener('close', () => ok(d.returnValue === 'sim'), { once: true }); d.showModal();
+  });
+  P.conteudo = conteudo;
 
   // O que falta para ir aos portais (regras do ZAP/VivaReal/OLX).
   function faltas(i) {
@@ -65,8 +104,8 @@
       if (lista.length) combina.push({ p, lista });
     });
     return `<h1>O que fazer hoje</h1>
-      <p class="aviso-demo">Você está como <strong>${nomesPerfil[perfil]}</strong>. ${perfil === 'admin' ? 'Vê tudo.' : `Só vê o que é do setor de ${nomesPerfil[perfil]}.`} No sistema de verdade, essa trava fica no banco de dados.</p>
-      <div class="grade-hoje">
+      <p class="aviso-demo">Você está como <strong>${A.esc(eu.nome)}</strong> (${A.esc(P.resumoPerm(eu))}). ${P.tem('aluguel') && P.tem('venda') ? 'Vê aluguel e venda.' : P.tem('aluguel') ? 'Vê só o que é de aluguel.' : P.tem('venda') ? 'Vê só o que é de venda.' : 'Não cuida de imóveis.'} No sistema de verdade, essa trava fica no banco de dados.</p>
+      <div class="grade-hoje">${P.blocoHoje ? P.blocoHoje() : ''}
         <section class="bloco"><h2>Contatos sem resposta <small>${novos.length}</small></h2>
           <ul class="lista-simples">${novos.map((c) => `<li><span><strong>${A.esc(c.nome)}</strong> · ${c.cod}<small>${A.esc(c.texto)}</small></span><span><span class="tempo">${tempo(c.min)}</span><br><button class="btn btn-destaque btn-p" data-responder="${A.esc(c.nome)}|${c.cod}">Responder</button></span></li>`).join('') || '<li class="vazio">Nenhum contato esperando.</li>'}</ul></section>
         <section class="bloco"><h2>Combina com pedidos de clientes <small>${combina.length}</small></h2>
@@ -113,20 +152,10 @@
     return `<h1>Contatos</h1>
       <p class="aviso-demo">Contatos do site e dos portais numa lista só, já separados por setor. O de aluguel vai para quem é de Aluguel; o de venda, para Vendas.</p>
       <div class="bloco" style="margin-top:1.25rem;overflow-x:auto"><table class="tabela"><thead><tr><th>Quem</th><th>Imóvel</th><th>Mensagem</th><th>Quando</th><th>Situação</th><th></th></tr></thead><tbody>
-      ${cont.map((c, n) => `<tr><td><strong>${A.esc(c.nome)}</strong><br><small>${nomesPerfil[c.setor]}</small></td><td>${c.cod}</td><td>${A.esc(c.texto)}</td><td>${tempo(c.min)}</td>
+      ${cont.map((c, n) => `<tr><td><strong>${A.esc(c.nome)}</strong><br><small>${nomesSetor[c.setor]}</small></td><td>${c.cod}</td><td>${A.esc(c.texto)}</td><td>${tempo(c.min)}</td>
         <td><select data-status="${contatos.indexOf(c)}" aria-label="Situação do contato de ${A.esc(c.nome)}">${['novo', 'atendido', 'visitou', 'fechou', 'desistiu'].map((s) => `<option${s === c.status ? ' selected' : ''}>${s}</option>`).join('')}</select></td>
         <td><button class="btn btn-destaque btn-p" data-responder="${A.esc(c.nome)}|${c.cod}">Responder</button></td></tr>`).join('')}
       </tbody></table></div>`;
-  }
-
-  function telaUsuarios() {
-    if (perfil !== 'admin') return '<h1>Usuários</h1><p>Só o administrador geral vê esta tela.</p>';
-    return `<h1>Usuários</h1>
-      <p class="aviso-demo">Só o administrador geral convida pessoas, escolhe o perfil e desativa quem saiu da empresa.</p>
-      <div class="bloco" style="margin-top:1.25rem;overflow-x:auto"><table class="tabela"><thead><tr><th>Nome</th><th>E-mail</th><th>Perfil</th><th></th></tr></thead><tbody>
-      ${usuarios.map((u) => `<tr><td>${A.esc(u.nome)}</td><td>${A.esc(u.email)}</td><td>${nomesPerfil[u.perfil]}</td><td><button class="btn btn-contorno btn-p" data-explicar="Desativar acesso" data-explicar-texto="No sistema de verdade, a pessoa perde o acesso na hora, e os imóveis e contatos dela continuam no painel.">Desativar</button></td></tr>`).join('')}
-      </tbody></table>
-      <p style="margin-top:1rem"><button class="btn btn-destaque" data-explicar="Convidar pessoa" data-explicar-texto="No sistema de verdade, você digita o e-mail, escolhe o perfil (Administrador, Vendas ou Aluguel) e a pessoa recebe um convite para criar a senha.">Convidar pessoa</button></p></div>`;
   }
 
   // ---------- cadastro e edição ----------
@@ -139,13 +168,13 @@
   function telaCadastro(cod) {
     const existente = cod && imoveis.find((i) => i.cod === cod);
     if (existente && !pode(existente)) return '<h1>Sem acesso</h1><p>Este imóvel é de outro setor. Só o administrador ou o setor dele pode editar.</p>';
-    const fin = perfil === 'vendas' ? 'venda' : 'aluguel';
+    const fin = P.tem('aluguel') ? 'aluguel' : 'venda';
     rascunho = existente ? JSON.parse(JSON.stringify(existente))
       : { cod: '', finalidade: fin, tipo: fin === 'aluguel' ? 'apartamento' : 'casa', titulo: '', bairro: '', regiao: 'centro', cep: '', preco: 0, cond: 0, iptu: 0, area: 0, quartos: 0, suites: 0, vagas: 0, carac: [], fotos: [], descricao: '', pet: false, disponivel: 'agora', situacao: 'rascunho', tom: Math.floor(Math.random() * 8) };
     const r = rascunho;
     const opt = (lista, v) => lista.map(([k, t]) => `<option value="${k}"${k === v ? ' selected' : ''}>${t}</option>`).join('');
     const num = (n, rot, extra = '') => `<div class="campo"><label for="f-${n}">${rot}</label><input id="f-${n}" name="${n}" type="number" min="0" inputmode="numeric" value="${r[n] || ''}" ${extra}></div>`;
-    const finalidades = perfil === 'admin' ? [['aluguel', 'Alugar'], ['venda', 'Vender']] : perfil === 'vendas' ? [['venda', 'Vender']] : [['aluguel', 'Alugar']];
+    const finalidades = [P.tem('aluguel') && ['aluguel', 'Alugar'], P.tem('venda') && ['venda', 'Vender']].filter(Boolean);
     return `<h1>${existente ? 'Editar ' + existente.cod : 'Cadastrar imóvel'}</h1>
       <p class="aviso-demo">Pensado para cadastrar no celular, dentro do imóvel. Faltou alguma coisa? Salve como rascunho e termine depois.</p>
       <form class="cadastro" id="form-cadastro" style="margin-top:1.25rem" novalidate>
@@ -270,15 +299,22 @@
 
   // ---------- rotas ----------
   function render() {
-    const [rota, arg] = (location.hash.slice(1) || 'hoje').split('/');
-    const telas = { hoje: telaHoje, imoveis: telaImoveis, novo: () => telaCadastro(), editar: () => telaCadastro(arg), contatos: telaContatos, usuarios: telaUsuarios };
-    conteudo.innerHTML = (telas[rota] || telaHoje)();
+    let [rota, arg] = (location.hash.slice(1) || 'hoje').split('/');
+    if (rota === 'usuarios') rota = 'equipe';
+    const cuidaImoveis = P.tem('aluguel') || P.tem('venda');
+    if (!cuidaImoveis && ['hoje', 'imoveis', 'novo', 'editar', 'contatos'].includes(rota)) rota = P.tem('equipe') ? 'equipe' : P.tem('agente') ? 'agente' : 'conversas';
+    const telas = { hoje: telaHoje, imoveis: telaImoveis, novo: () => telaCadastro(), editar: () => telaCadastro(arg), contatos: telaContatos };
+    const mod = P.telas[rota];
+    if (mod) conteudo.innerHTML = mod.perm && !P.tem(mod.perm) ? `<h1>Sem acesso</h1><p>Esta tela é só para quem tem a permissão "${P.PERMISSOES[mod.perm][0]}". Peça ao administrador.</p>` : mod.tela(arg);
+    else conteudo.innerHTML = (telas[rota] || telaHoje)();
     document.querySelectorAll('.painel-menu [data-rota]').forEach((a) => a.toggleAttribute('aria-current', a.dataset.rota === rota || (rota === 'editar' && a.dataset.rota === 'imoveis')));
     document.querySelectorAll('.painel-menu [aria-current]').forEach((a) => a.setAttribute('aria-current', 'page'));
     $('#painel-menu').classList.remove('aberto');
     $('#n-contatos').textContent = contatos.filter((c) => doSetor(c.setor) && c.status === 'novo').length || '';
     if (rota === 'novo' || rota === 'editar') ligarCadastro();
-    conteudo.focus({ preventScroll: true }); window.scrollTo(0, 0);
+    if (mod && mod.depois && (!mod.perm || P.tem(mod.perm))) mod.depois(arg);
+    if (P.aoMudar) P.aoMudar();
+    if (!(mod && mod.manterRolagem)) { conteudo.focus({ preventScroll: true }); window.scrollTo(0, 0); }
   }
   function ligarCadastro() {
     const f = $('#form-cadastro'); if (!f) return;
@@ -332,25 +368,53 @@
   });
 
   // ---------- entrar e sair ----------
+  // Menu: cada item aparece só para quem tem a permissão; os módulos opcionais mostram "opcional" enquanto não contratados.
+  function ajustarMenu() {
+    const cuidaImoveis = P.tem('aluguel') || P.tem('venda');
+    document.querySelectorAll('.painel-menu [data-imoveis]').forEach((el) => (el.hidden = !cuidaImoveis));
+    document.querySelectorAll('.painel-menu [data-perm]').forEach((el) => (el.hidden = !P.tem(el.dataset.perm)));
+    document.querySelectorAll('.painel-menu [data-modulo]').forEach((el) => el.classList.toggle('travado', !P.modulos[el.dataset.modulo]));
+  }
+  P.ajustarMenu = ajustarMenu;
+  function listarEntrar() {
+    $('#perfis-entrar').innerHTML = P.equipe.filter((u) => u.status === 'ativo').map((u, n) => `<label class="perfil"><input type="radio" name="quem" value="${A.esc(u.email)}"${n === 0 ? ' checked' : ''}><span><strong>${A.esc(u.nome)}</strong>${A.esc(P.resumoPerm(u))}</span></label>`).join('');
+  }
   function mostrar() {
-    const logado = !!perfil;
+    if (P.mostrarConvite && location.hash.startsWith('#convite/')) { $('#tela-painel').hidden = true; $('#tela-entrar').hidden = true; P.mostrarConvite(location.hash.split('/')[1]); return; }
+    if ($('#tela-convite')) $('#tela-convite').hidden = true;
+    lerEu();
+    const logado = !!eu;
     $('#tela-entrar').hidden = logado; $('#tela-painel').hidden = !logado;
-    if (!logado) return;
-    $('#quem-perfil').textContent = nomesPerfil[perfil];
-    document.querySelectorAll('[data-so-admin]').forEach((el) => (el.hidden = perfil !== 'admin'));
+    if (!logado) { listarEntrar(); return; }
+    $('#quem-perfil').textContent = eu.nome;
+    ajustarMenu();
     render();
   }
+  P.mostrar = mostrar;
+  P.render = () => render();
   $('#form-entrar').addEventListener('submit', (e) => {
     e.preventDefault();
-    perfil = new FormData(e.target).get('perfil');
-    sessionStorage.setItem('vertice-perfil', perfil);
-    if (e.target.querySelector('.aceite input').checked) localStorage.setItem('vertice-perfil', perfil);
+    const email = new FormData(e.target).get('quem');
+    sessionStorage.setItem('vertice-eu', email);
+    if (e.target.querySelector('.aceite input').checked) localStorage.setItem('vertice-eu', email); else localStorage.removeItem('vertice-eu');
+    location.hash = '';
     mostrar();
   });
-  $('#sair').addEventListener('click', () => { perfil = null; sessionStorage.removeItem('vertice-perfil'); localStorage.removeItem('vertice-perfil'); location.hash = ''; mostrar(); });
-  $('#restaurar').addEventListener('click', () => { localStorage.removeItem(CHAVE); imoveis = window.IMOVEIS_BASE.map((i) => Object.assign({ situacao: 'publicado', cep: '74000-000' }, i)); A.avisar('Imóveis de exemplo restaurados.'); render(); });
+  P.sair = () => { eu = null; sessionStorage.removeItem('vertice-eu'); localStorage.removeItem('vertice-eu'); location.hash = ''; mostrar(); };
+  $('#sair').addEventListener('click', P.sair);
+  // Perfis antigos da demonstração (admin/vendas/aluguel) não valem mais.
+  localStorage.removeItem('vertice-perfil'); sessionStorage.removeItem('vertice-perfil');
+  $('#restaurar').addEventListener('click', () => {
+    localStorage.removeItem(CHAVE); imoveis = window.IMOVEIS_BASE.map((i) => Object.assign({ situacao: 'publicado', cep: '74000-000' }, i));
+    P.restaurarEquipe(); P.modulos = { agente: false }; P.salvarModulos();
+    (P.restauradores || []).forEach((f) => f());
+    A.avisar('Exemplo restaurado: imóveis, equipe, agente e conversas.');
+    if (!P.equipe.some((u) => u.email === eu.email && u.status === 'ativo')) { P.sair(); return; }
+    lerEu(); ajustarMenu(); render();
+  });
   const mb = $('.painel-topo .menu-botao');
   mb.addEventListener('click', () => { const a = mb.getAttribute('aria-expanded') === 'true'; mb.setAttribute('aria-expanded', !a); $('#painel-menu').classList.toggle('aberto', !a); });
-  window.addEventListener('hashchange', () => perfil && render());
-  mostrar();
+  window.addEventListener('hashchange', () => (location.hash.startsWith('#convite/') || !eu ? mostrar() : render()));
+  // Os módulos (painel-equipe.js, painel-agente.js...) carregam depois deste arquivo: o painel abre quando todos chegaram.
+  document.addEventListener('DOMContentLoaded', mostrar);
 })();
