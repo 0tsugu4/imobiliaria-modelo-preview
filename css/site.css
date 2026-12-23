@@ -140,8 +140,10 @@ main:focus { outline: none; }
 .entrada-placa { position: absolute; left: 37.1%; top: 67.6%; width: 23.7%; height: 4.8%; display: grid; place-items: center; font: 700 expanded 1.32cqw/1 var(--titulo); letter-spacing: .2em; text-transform: uppercase; color: var(--grafite); white-space: nowrap; }
 .entrada-lema { position: absolute; left: 50%; top: clamp(1rem, 5vh, 2.5rem); transform: translateX(-50%); padding: .55rem 1rem; background: rgba(255, 255, 255, .82); backdrop-filter: blur(6px); font: 600 .78rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--destaque-escuro); white-space: nowrap; }
 .entrada-pular { position: absolute; right: 1.25rem; bottom: 1.25rem; z-index: 3; }
-.entrada.entrando .entrada-nome { transition: opacity .35s; opacity: 0; animation: none; }
-.entrada.saindo { transition: opacity .45s; opacity: 0; }
+.entrada.entrando .entrada-nome { transition: opacity .7s var(--suave); opacity: 0; animation: none; }
+/* Saída: a página aparece por baixo enquanto a câmera ainda anda (nada de quadro parado). */
+.entrada.saindo { transition: opacity 1.1s ease-in-out; opacity: 0; }
+.entrada.saindo.pulou { transition-duration: .45s; }
 @keyframes nome-surge { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* ---------- recepção (Início) ---------- */
@@ -157,9 +159,11 @@ main:focus { outline: none; }
 .novos-cabeca p:not(.olho) { font-size: 1.15rem; color: var(--texto-2); max-width: 38ch; }
 .novos .titulo-linha { align-items: center; padding-top: 1.25rem; border-top: 1px solid var(--linha); }
 .recepcao-rever { background: none; border: 0; padding: 0; min-height: 44px; color: var(--destaque-escuro); font: 600 .9rem var(--sans); text-decoration: underline; cursor: pointer; }
-.portas { position: relative; z-index: 2; width: min(1180px, 100% - 2.5rem); margin: 0 auto; display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; gap: clamp(.75rem, 1.6vw, 1.5rem); align-items: end; }
+.portas { position: relative; z-index: 2; width: min(1180px, 100% - 2.5rem); margin: 0 auto; display: grid; grid-template-columns: 1.35fr 1fr 1fr 1fr; grid-auto-rows: auto; column-gap: clamp(.75rem, 1.6vw, 1.5rem); align-items: end; }
 /* Cada opção é um portal retangular de vidro, com caixilho grafite, como na recepção da sede. */
-.porta { position: relative; display: flex; flex-direction: column; text-decoration: none; color: var(--grafite); }
+/* Vão e placa em subgrid: as placas de todas as portas ficam na mesma linha, com a mesma altura. */
+.porta { position: relative; display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; text-decoration: none; color: var(--grafite); }
+.porta > .porta-vao { align-self: end; }
 .porta-vao { position: relative; display: block; aspect-ratio: 3 / 4; border: 8px solid var(--grafite); border-bottom: 0; overflow: hidden; background: var(--fundo-3); transition: transform .45s var(--suave); }
 /* Reflexo que corre no vidro ao passar o mouse (variação do brilho do E20 do Boni Lab). */
 .porta-vao::after { content: ''; position: absolute; inset: -20% -60%; background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, .38) 48%, rgba(207, 227, 230, .18) 52%, transparent 60%); transform: translateX(-60%); transition: transform .9s var(--suave); pointer-events: none; }
@@ -177,7 +181,7 @@ main:focus { outline: none; }
 .faixa-figura img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--raio); }
 .faixa-figura figcaption { margin-top: .5rem; font-size: .8rem; color: var(--texto-2); }
 .porta:hover .porta-vao { transform: translateY(-8px); }
-.porta-placa { display: block; background: var(--grafite); color: #FFFFFF; padding: .9rem 1rem 1rem; }
+.porta-placa { display: flex; flex-direction: column; gap: .2rem; background: var(--grafite); color: #FFFFFF; padding: .9rem 1rem 1rem; }
 .porta-placa strong { display: block; font: 500 semi-expanded clamp(1.15rem, 1.4vw + .5rem, 1.6rem)/1.15 var(--titulo); }
 .porta-placa span { font-size: .85rem; color: #B4C1C5; }
 .porta-principal .porta-placa { background: var(--destaque); }
@@ -189,6 +193,7 @@ main:focus { outline: none; }
 @media (max-width: 860px) {
   .novos-cabeca { grid-template-columns: 1fr; }
   .portas { grid-template-columns: 1fr 1fr; }
+  .portas { row-gap: clamp(.75rem, 1.6vw, 1.5rem); }
   .porta-principal { grid-column: 1 / -1; }
   .porta-principal .porta-vao { aspect-ratio: 16 / 9; }
   .porta-vao { aspect-ratio: 1 / 1; }
@@ -374,7 +379,6 @@ input[type='range'] { width: 100%; accent-color: var(--destaque); height: 44px; 
   .recepcao { --h: clamp(260px, calc(100svh - 68px - 64px - 100px - 7rem), 580px); }
   .recepcao .porta-vao { aspect-ratio: auto; height: calc(var(--h) * .9); }
   .recepcao .porta-principal .porta-vao { height: var(--h); }
-  .recepcao .porta-lotes .porta-vao { height: calc(var(--h) * .82); }
   /* Aviso de cookies vira uma faixa fina embaixo, sem cobrir as portas. */
   .cookies { left: 1rem; right: 1rem; width: auto; display: flex; align-items: center; gap: 1.5rem; padding: .75rem 1rem .75rem 1.25rem; }
   .cookies > p { margin: 0; flex: 1; }

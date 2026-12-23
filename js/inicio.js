@@ -24,37 +24,45 @@
   const semMovimento = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let timers = [];
 
-  function terminar() {
+  function terminar(pulou) {
+    if (entrada.classList.contains('saindo')) return;
     timers.forEach(clearTimeout); timers = [];
-    vEntrada.pause();
+    entrada.classList.toggle('pulou', pulou === true);
     entrada.classList.add('saindo');
+    const tempo = pulou === true ? 450 : 1100;
+    if (pulou === true) vEntrada.pause();
     timers.push(setTimeout(() => {
+      vEntrada.pause();
       entrada.hidden = true;
-      entrada.classList.remove('entrando', 'saindo');
+      entrada.classList.remove('entrando', 'saindo', 'pulou');
       document.documentElement.style.overflow = '';
-    }, 450));
+    }, tempo));
     localStorage.setItem(CHAVE, '1');
   }
   function tocar() {
     timers.forEach(clearTimeout); timers = [];
-    entrada.classList.remove('entrando', 'saindo');
+    entrada.classList.remove('entrando', 'saindo', 'pulou');
     entrada.hidden = false;
     document.documentElement.style.overflow = 'hidden';
     entrada.querySelector('.entrada-pular').focus({ preventScroll: true });
     if (!vEntrada.getAttribute('src')) vEntrada.src = video('entrada');
     vEntrada.preload = 'auto';                         // baixa enquanto a fachada está parada
     vEntrada.currentTime = 0;
-    vEntrada.playbackRate = 1.5;                       // 8 s de vídeo em pouco mais de 5 s
+    vEntrada.playbackRate = 1;                         // velocidade normal: a câmera anda devagar
     // 1º a fachada parada, com o nome na faixa de metal; depois o nome apaga e a câmera entra.
     timers.push(setTimeout(() => {
       entrada.classList.add('entrando');
       vEntrada.play().catch(() => timers.push(setTimeout(terminar, 600))); // sem vídeo: segue para a recepção
-    }, 1600));
-    timers.push(setTimeout(terminar, 11000));           // trava de segurança
+    }, 1800));
+    timers.push(setTimeout(terminar, 14000));           // trava de segurança
   }
+  // Começa a sumir pouco antes do fim, com a câmera ainda andando: a chegada fica suave.
+  vEntrada.addEventListener('timeupdate', () => {
+    if (!entrada.hidden && vEntrada.duration && vEntrada.duration - vEntrada.currentTime < 1.1) terminar();
+  });
   vEntrada.addEventListener('ended', terminar);
-  entrada.querySelector('.entrada-pular').addEventListener('click', terminar);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !entrada.hidden) terminar(); });
+  entrada.querySelector('.entrada-pular').addEventListener('click', () => terminar(true));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !entrada.hidden) terminar(true); });
   document.getElementById('rever-entrada').addEventListener('click', () => { window.scrollTo(0, 0); tocar(); });
 
   // Só na primeira visita, nunca para quem pediu menos movimento.
