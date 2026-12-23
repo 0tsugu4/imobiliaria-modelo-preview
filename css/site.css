@@ -141,8 +141,8 @@ main:focus { outline: none; }
 .entrada-lema { position: absolute; left: 50%; top: clamp(1rem, 5vh, 2.5rem); transform: translateX(-50%); padding: .55rem 1rem; background: rgba(255, 255, 255, .82); backdrop-filter: blur(6px); font: 600 .78rem var(--sans); letter-spacing: .2em; text-transform: uppercase; color: var(--destaque-escuro); white-space: nowrap; }
 .entrada-pular { position: absolute; right: 1.25rem; bottom: 1.25rem; z-index: 3; }
 .entrada.entrando .entrada-nome { transition: opacity .7s var(--suave); opacity: 0; animation: none; }
-/* Saída: a página aparece por baixo enquanto a câmera ainda anda (nada de quadro parado). */
-.entrada.saindo { transition: opacity 1.1s ease-in-out; opacity: 0; }
+/* Saída: o vídeo para nas portas de vidro e dissolve para a recepção da página (o saguão das 4 portas). */
+.entrada.saindo { transition: opacity 1.4s ease-in-out; opacity: 0; }
 .entrada.saindo.pulou { transition-duration: .45s; }
 @keyframes nome-surge { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
@@ -241,6 +241,46 @@ input[type='range'] { width: 100%; accent-color: var(--destaque); height: 44px; 
 .regiao.vazia span { opacity: .45; }
 
 /* Mosaico: as fotos que não servem saem, as que servem ficam. */
+/* ---------- "Perto de onde?" (mapa com raio, Alugar e Comprar) ---------- */
+.mapa-controles { display: flex; flex-wrap: wrap; gap: .75rem; align-items: flex-end; margin-bottom: 1rem; }
+.mapa-controles .campo { flex: 1 1 14rem; }
+.mapa-controles .btn { min-height: 48px; }
+.mapa-raio-rotulo { font-weight: 600; font-size: .92rem; }
+.mapa-raio-rotulo output { color: var(--destaque); }
+/* isolation: as camadas do Leaflet (z-index 400+) não passam por cima do topo fixo nem da barra do celular. */
+.mapa-busca { position: relative; isolation: isolate; z-index: 0; height: clamp(300px, 46vh, 420px); margin-top: 1rem; border: 1.5px solid var(--linha); border-radius: var(--raio); background: var(--fundo-2); font: inherit; }
+.mapa-busca .leaflet-control-attribution { font-size: .7rem; }
+/* Fundo do mapa mais claro e quase sem cor, no tom branco e grafite do site (os preços ficam em destaque). */
+.mapa-busca .leaflet-tile-pane { filter: grayscale(.85) brightness(1.04) contrast(.92); }
+.mapa-busca .leaflet-container a { color: var(--destaque-escuro); }
+.mapa-resumo { margin: .75rem 0 0; font-weight: 500; color: var(--grafite); }
+.mapa-rodape { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: .5rem 1rem; }
+.mapa-nota { margin: .25rem 0 0; font-size: .82rem; color: var(--texto-2); }
+.mapa-tirar { background: none; border: 0; padding: 0; min-height: 44px; color: var(--destaque-escuro); font: 600 .9rem var(--sans); text-decoration: underline; cursor: pointer; }
+/* Marcador = etiqueta com o preço; a ponta fica no lugar do imóvel. Fora do raio ou dos filtros: apagado. */
+.pino { background: none; border: 0; }
+.pino span { position: absolute; left: 0; top: 0; transform: translate(-50%, calc(-100% - 7px)); display: inline-flex; align-items: center; min-height: 32px; padding: 0 .65rem; white-space: nowrap; background: var(--destaque); color: #FFFFFF; font: 600 .82rem/1 var(--sans); border-radius: var(--raio); box-shadow: 0 2px 8px rgba(14, 26, 30, .3); transition: background .2s, color .2s, opacity .2s; }
+.pino span::after { content: ''; position: absolute; left: 50%; bottom: -6px; transform: translateX(-50%); border: 6px solid transparent; border-bottom: 0; border-top-color: var(--destaque); }
+.pino:hover span { background: var(--destaque-escuro); }
+.pino:hover span::after { border-top-color: var(--destaque-escuro); }
+.pino.fora span { background: #FFFFFF; color: var(--texto-2); border: 1px solid var(--linha); box-shadow: none; opacity: .85; }
+.pino.fora span::after { border-top-color: #FFFFFF; }
+.pino:focus-visible { outline: none; }
+.pino:focus-visible span { outline: 3px solid var(--foco); outline-offset: 2px; }
+/* Cartão que abre ao tocar no preço */
+.mapa-busca .leaflet-popup-content-wrapper { border-radius: var(--raio); padding: 0; overflow: hidden; }
+.mapa-busca .leaflet-popup-content { margin: 0; width: 240px !important; }
+.pino-card { display: flex; flex-direction: column; gap: .2rem; padding: 0 0 .85rem; color: var(--texto) !important; text-decoration: none; font: 400 .88rem/1.35 var(--sans); }
+.pino-card-foto { display: block; aspect-ratio: 16 / 9; overflow: hidden; background: var(--fundo-3); margin-bottom: .45rem; }
+.pino-card-foto > * { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pino-card > span:not(.pino-card-foto), .pino-card > strong { padding-inline: .85rem; }
+.pino-card-tipo { font-size: .76rem; color: var(--texto-2); }
+.pino-card-titulo { font: 600 .95rem/1.25 var(--sans); color: var(--grafite); }
+.pino-card-preco { font-weight: 600; color: var(--destaque-escuro); }
+.pino-card-preco small { font-weight: 400; color: var(--texto-2); }
+.pino-card-dist { font-size: .8rem; color: var(--texto-2); }
+.pino-card-ver { margin-top: .35rem; font-weight: 600; color: var(--destaque-escuro); text-decoration: underline; }
+.mapa-busca .leaflet-popup-close-button { width: 32px; height: 32px; font-size: 22px; line-height: 30px; color: #FFFFFF; background: rgba(14, 26, 30, .55); border-radius: 0 0 0 var(--raio); }
 .vitrine { position: sticky; top: 88px; }
 .contador { display: flex; align-items: baseline; gap: .6rem; margin-bottom: 1rem; }
 .contador strong { font: 500 semi-expanded 3.2rem/1 var(--titulo); color: var(--destaque); font-variant-numeric: tabular-nums; }

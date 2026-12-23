@@ -24,6 +24,34 @@ window.REGIOES = {
   metropolitana:{ nome: 'Arredores',           col: 4, lin: 3 },
 };
 
+// Centro aproximado de cada setor (latitude, longitude), para o mapa "Perto de onde?" de Alugar e Comprar.
+// Os imóveis aparecem num ponto perto do centro do setor: no site de verdade, o mapa mostra a região,
+// nunca o endereço exato (ele é passado na visita). Imóvel sem lat/lng usa o setor do campo "bairro".
+window.SETORES = {
+  'Setor Central':            [-16.6799, -49.2550],
+  'Setor Oeste':              [-16.6810, -49.2700],
+  'Setor Aeroporto':          [-16.6730, -49.2690],
+  'Setor Sul':                [-16.6900, -49.2560],
+  'Setor Universitário':      [-16.6790, -49.2400],
+  'Setor Marista':            [-16.6990, -49.2610],
+  'Setor Bueno':              [-16.7060, -49.2720],
+  'Setor Nova Suíça':         [-16.7150, -49.2680],
+  'Jardim Goiás':             [-16.7060, -49.2380],
+  'Alphaville Flamboyant':    [-16.7100, -49.2170],
+  'Setor Pedro Ludovico':     [-16.7190, -49.2560],
+  'Jardim América':           [-16.7160, -49.2860],
+  'Setor Coimbra':            [-16.6740, -49.2860],
+  'Campinas':                 [-16.6660, -49.2930],
+  'Parque Amazônia':          [-16.7390, -49.2830],
+  'Setor Faiçalville':        [-16.7430, -49.3030],
+  'Residencial Reserva do Cerrado (fictício)': [-16.7620, -49.3280],
+  'Jardim Novo Mundo':        [-16.6720, -49.2140],
+  'Jardim Guanabara':         [-16.6250, -49.2340],
+  'Aldeia do Vale':           [-16.6150, -49.2090],
+  'Cidade Vera Cruz':         [-16.7720, -49.3080],
+  'Região de Hidrolândia':    [-16.9620, -49.2280],
+};
+
 // finalidade: 'aluguel' | 'venda'
 // tipo: 'apartamento' | 'casa' | 'casa-condominio' | 'kitnet' | 'comercial' | 'lote' | 'lote-condominio' | 'chacara'
 // preco: aluguel mensal ou valor de venda. cond e iptu: mensais.
@@ -140,6 +168,14 @@ window.IMOVEIS_BASE = [
     const salvo = JSON.parse(localStorage.getItem('vertice-painel-imoveis'));
     if (Array.isArray(salvo) && salvo.length) lista = salvo;
   } catch (e) { /* sem dados salvos */ }
+  // Posição no mapa: centro do setor + um desvio fixo (de 250 a 700 m) tirado do código do imóvel.
+  lista.forEach((i) => {
+    if (i.lat != null || !window.SETORES[i.bairro]) return;
+    const [la, lo] = window.SETORES[i.bairro];
+    let h = 0; for (const c of i.cod) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const ang = (h % 360) * Math.PI / 180, dist = 0.0025 + ((h >> 9) % 45) / 10000;
+    i.lat = la + Math.sin(ang) * dist; i.lng = lo + Math.cos(ang) * dist;
+  });
   window.TODOS_IMOVEIS = lista;
   window.IMOVEIS = lista.filter((i) => i.situacao === 'publicado' || i.situacao === 'reservado');
 })();

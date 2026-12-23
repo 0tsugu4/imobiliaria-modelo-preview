@@ -10,6 +10,9 @@
 
   const form = document.getElementById('perguntas');
   const $ = (id) => document.getElementById(id);
+  // "Perto de onde?" (mapa com raio): só em Alugar e Comprar, ver mapa.js.
+  const perto = window.MapaBusca ? window.MapaBusca(form, base) : null;
+  const km = (n) => n.toLocaleString('pt-BR', { maximumFractionDigits: 1 });
 
   // Parcela → preço do imóvel: tabela Price, 11% ao ano, 360 meses, 20% de entrada.
   const iMes = Math.pow(1.11, 1 / 12) - 1;
@@ -82,6 +85,12 @@
       motivo: (i, e) => e.cond === 'sim' ? 'em condomínio' : 'fora de condomínio',
       nome: (e) => e.cond === 'sim' ? 'em condomínio' : 'fora de condomínio',
     },
+    perto: {
+      ativo: (e) => !!(perto && e.perto),
+      testa: (i, e) => perto.distancia(i, e) <= e.raio,
+      motivo: (i, e) => `a ${km(perto.distancia(i, e))} km ${perto.de(e.onde)}`,
+      nome: (e) => `a até ${e.raio} km desse ponto`,
+    },
     regiao: {
       ativo: (e) => e.regiao.length > 0,
       testa: (i, e) => e.regiao.includes(i.regiao),
@@ -89,7 +98,7 @@
       nome: (e) => 'nessas regiões',
     },
   };
-  const usados = { aluguel: ['orcamento', 'quem', 'pet', 'quando'], compra: ['tipo', 'quem', 'parcela', 'carac'], lotes: ['uso', 'tamanho', 'cond', 'regiao'] }[caminho];
+  const usados = { aluguel: ['orcamento', 'quem', 'pet', 'quando', 'perto'], compra: ['tipo', 'quem', 'parcela', 'carac', 'perto'], lotes: ['uso', 'tamanho', 'cond', 'regiao'] }[caminho];
 
   // ---------- mapa de regiões (só Lotes) ----------
   const mapa = $('mapa-regioes');
@@ -109,13 +118,14 @@
       quem: fd.get('quem') || 'tanto', quando: fd.get('quando') || 'tanto', tipo: fd.get('tipo') || 'tanto',
       uso: fd.get('uso') || 'tanto', tamanho: fd.get('tamanho') || 'tanto', cond: fd.get('cond') || 'tanto',
       pet: fd.getAll('pet'), carac: fd.getAll('carac'), regiao: fd.getAll('regiao'),
+      perto: fd.get('perto') || '', onde: fd.get('onde') || '', raio: +(fd.get('raio') || 3),
     };
   }
   // Lê as respostas do endereço da página (?quem=casal...).
   const params = new URLSearchParams(location.search);
   for (const el of form.elements) {
     if (!el.name || !params.has(el.name)) continue;
-    const vals = params.getAll(el.name).flatMap((v) => v.split(','));
+    const vals = el.type === 'hidden' ? params.getAll(el.name) : params.getAll(el.name).flatMap((v) => v.split(',')); // o ponto do mapa (lat,lng) não se divide
     if (el.type === 'radio' || el.type === 'checkbox') el.checked = vals.includes(el.value);
     else el.value = vals[0];
   }
@@ -158,6 +168,8 @@
       || '<p>Nenhum imóvel com todas essas respostas. Veja a sugestão ao lado ou deixe seu pedido abaixo.</p>';
 
     // Nunca "nenhum resultado" seco: sugere o filtro que mais abre opções.
+    if (perto) perto.atualizar(e, res);
+
     const aviso = $('sem-resultado');
     if (!res.length && ativos.length) {
       let melhor = null;
@@ -169,8 +181,8 @@
 
     // Guarda as respostas no endereço (para o "voltar" e para compartilhar).
     const q = new URLSearchParams();
-    const pad = { orcamento: '9000', parcela: '20000' };
-    for (const [k, v] of new FormData(form)) { if (v !== 'tanto' && pad[k] !== v) q.append(k, v); }
+    const pad = { orcamento: '9000', parcela: '20000', raio: '3' };
+    for (const [k, v] of new FormData(form)) { if (v !== 'tanto' && v !== '' && pad[k] !== v) q.append(k, v); }
     const url = location.pathname + (q.toString() ? '?' + q : '');
     history.replaceState(null, '', url);
     sessionStorage.setItem('vertice-busca', JSON.stringify({ url: location.pathname.split('/').pop() + (q.toString() ? '?' + q : ''), caminho }));
@@ -190,11 +202,14 @@
       if (el.type === 'range') el.value = el.max;
       else if (el.type === 'radio') el.checked = el.value === 'tanto';
       else if (el.type === 'checkbox') el.checked = false;
+      else if (el.type === 'hidden') el.value = '';
     }
+    if (k === 'perto' && form.elements.onde) form.elements.onde.value = '';
     atualizar();
   });
 
-  $('limpar').addEventListener('click', () => { form.reset(); atualizar(); });
+  // Os campos escondidos do mapa não voltam com o reset: limpa à mão.
+  $('limpar').addEventListener('click', () => { form.reset(); form.querySelectorAll('input[type=hidden]').forEach((h) => (h.value = '')); if ($('perto-setor')) $('perto-setor').value = ''; atualizar(); });
   $('ver-agora').addEventListener('click', (ev) => { ev.preventDefault(); const r = $('resultados'); r.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); r.focus({ preventScroll: true }); });
 
   $('por-codigo').addEventListener('submit', (ev) => {

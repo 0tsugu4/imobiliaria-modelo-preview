@@ -48,6 +48,7 @@
 </header>
 
 <main id="conteudo" tabindex="-1">
+<link rel="stylesheet" href="js/vendor/leaflet/leaflet.css">
 <section class="cabeca-caminho">
   <div class="envelope">
     <p class="olho" style="color:inherit;opacity:.85">Seu próximo endereço</p>
@@ -75,6 +76,25 @@
     <fieldset class="pergunta">
       <legend>Pra quando?</legend>
       <div class="opcoes"><label class="opcao"><input type="radio" name="quando" value="tanto" checked><span>Só pesquisando</span></label><label class="opcao"><input type="radio" name="quando" value="agora"><span>Preciso já</span></label><label class="opcao"><input type="radio" name="quando" value="30"><span>Em até 30 dias</span></label></div>
+    </fieldset>
+    <fieldset class="pergunta pergunta-mapa">
+      <legend>Perto de onde?</legend>
+      <p class="ajuda">Do trabalho, da faculdade, da casa da família. Escolha o setor, use a sua localização ou toque no mapa.</p>
+      <div class="mapa-controles">
+        <div class="campo"><label for="perto-setor">Setor</label><select id="perto-setor"></select></div>
+        <button class="btn btn-contorno" type="button" id="perto-local">Usar minha localização</button>
+      </div>
+      <input type="hidden" name="perto" value=""><input type="hidden" name="onde" value="">
+      <div class="faixa-valor">
+        <label for="raio" class="mapa-raio-rotulo">Distância máxima: <output id="saida-raio" for="raio">até 3 km</output></label>
+        <input type="range" id="raio" name="raio" min="1" max="15" step="1" value="3">
+      </div>
+      <div class="mapa-busca" id="mapa-busca" role="region" aria-label="Mapa dos imóveis: toque num preço para ver o imóvel"></div>
+      <p class="mapa-resumo" id="mapa-resumo" aria-live="polite"></p>
+      <div class="mapa-rodape">
+        <p class="mapa-nota">Localização aproximada: o endereço exato é passado na visita.</p>
+        <button class="mapa-tirar" type="button" id="perto-limpar" hidden>Tirar o ponto</button>
+      </div>
     </fieldset>
   </form>
 
@@ -166,6 +186,8 @@
 
 <script src="js/dados.js"></script>
 <script src="js/comum.js"></script>
+<script src="js/vendor/leaflet/leaflet.js"></script>
+<script src="js/mapa.js"></script>
 <script src="js/caminho.js"></script>
 </body>
 </html>
