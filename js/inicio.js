@@ -1,5 +1,5 @@
-// Início: contagem por porta, recém-chegados, a entrada em vídeo (fachada → porta → recepção)
-// e a caminhada da recepção até o setor quando uma porta é escolhida.
+// Início: contagem por porta, recém-chegados e a entrada em vídeo (fachada → porta → recepção).
+// As portas abrem o setor direto, sem animação (pedido do Guto em 23/12/2026).
 (function () {
   const A = window.ALP, I = window.IMOVEIS;
   const celular = matchMedia('(max-width: 760px)').matches;
@@ -54,7 +54,7 @@
       entrada.classList.add('entrando');
       vEntrada.play().catch(() => timers.push(setTimeout(terminar, 600))); // sem vídeo: segue para a recepção
     }, 1800));
-    timers.push(setTimeout(terminar, 14000));           // trava de segurança
+    timers.push(setTimeout(terminar, 17000));           // trava de segurança (vídeo de 12 s)
   }
   // Começa a sumir pouco antes do fim, com a câmera ainda andando: a chegada fica suave.
   vEntrada.addEventListener('timeupdate', () => {
@@ -68,45 +68,4 @@
   // Só na primeira visita, nunca para quem pediu menos movimento.
   if (!localStorage.getItem(CHAVE) && !semMovimento) tocar();
 
-  // ---------- da recepção até o setor ----------
-  // Ao tocar numa porta, a câmera atravessa o portal (vídeo curto) e a página do setor abre
-  // com a mesma sala no topo. Clique de novo ou Esc pula. Sem vídeo, abre direto.
-  const setores = { 'porta-alugar': 'setor-aluguel', 'porta-comprar': 'setor-venda', 'porta-lotes': 'setor-lotes' };
-  let indo = false;
-  document.querySelectorAll('.portas .porta').forEach((porta) => {
-    const nome = Object.keys(setores).find((c) => porta.classList.contains(c));
-    if (!nome || semMovimento) return;
-    // Começa a baixar o vídeo quando a pessoa mostra intenção (mouse em cima ou dedo na tela).
-    const preparar = () => { if (!porta._video) { porta._video = document.createElement('link'); porta._video.rel = 'preload'; porta._video.as = 'video'; porta._video.href = video(setores[nome]); document.head.appendChild(porta._video); } };
-    porta.addEventListener('pointerenter', preparar);
-    porta.addEventListener('touchstart', preparar, { passive: true });
-    porta.addEventListener('click', (e) => {
-      if (e.ctrlKey || e.metaKey || e.shiftKey || e.button !== 0 || indo) return;
-      e.preventDefault(); indo = true;
-      const destino = porta.href;
-      const camada = document.createElement('div');
-      camada.className = 'caminhada';
-      camada.setAttribute('aria-hidden', 'true');
-      const v = document.createElement('video');
-      v.muted = true; v.playsInline = true; v.preload = 'auto';
-      v.poster = 'imagens/cenas/k3-recepcao' + (celular ? '-p' : '') + '.webp';
-      v.src = video(setores[nome]);
-      camada.appendChild(v);
-      document.body.appendChild(camada);
-      // A porta não "voa" por cima do vídeo: a transição fica só entre o vídeo e a página nova.
-      porta.style.viewTransitionName = 'none';
-      let foi = false;
-      const ir = () => { if (foi) return; foi = true; location.href = destino; };
-      v.playbackRate = 1.6;
-      v.addEventListener('ended', ir);
-      camada.addEventListener('click', ir);
-      document.addEventListener('keydown', (k) => { if (k.key === 'Escape') ir(); });
-      requestAnimationFrame(() => camada.classList.add('visivel'));
-      v.play().catch(ir);
-      setTimeout(() => { if (v.currentTime < .2) ir(); }, 1500); // vídeo não começou: abre direto
-      setTimeout(ir, 5000);
-    });
-  });
-  // Voltando pelo botão do navegador, a página sai do cache já com a camada: limpa.
-  addEventListener('pageshow', () => { indo = false; document.querySelectorAll('.caminhada').forEach((c) => c.remove()); document.querySelectorAll('.portas .porta').forEach((p) => (p.style.viewTransitionName = '')); });
 })();

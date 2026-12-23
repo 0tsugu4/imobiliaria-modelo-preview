@@ -172,10 +172,6 @@ main:focus { outline: none; }
 .porta-vao .foto { position: absolute; inset: 0; }
 .porta-vao img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; transition: transform .6s var(--suave); }
 .porta:hover .porta-vao img { transform: scale(1.04); }
-/* Caminhada da recepção até o setor (vídeo por cima da página, depois abre o setor) */
-.caminhada { position: fixed; inset: 0; z-index: 95; background: #0E1A1E; opacity: 0; transition: opacity .25s; cursor: pointer; }
-.caminhada.visivel { opacity: 1; }
-.caminhada video { width: 100%; height: 100%; object-fit: cover; display: block; }
 /* Imagens ilustrativas com legenda */
 .faixa-figura { margin: 0; }
 .faixa-figura img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 4; object-fit: cover; border-radius: var(--raio); }
@@ -186,10 +182,6 @@ main:focus { outline: none; }
 .porta-placa span { font-size: .85rem; color: #B4C1C5; }
 .porta-principal .porta-placa { background: var(--destaque); }
 .porta-principal .porta-placa span { color: #D4E8EA; }
-.porta-alugar { view-transition-name: porta-alugar; }
-.porta-comprar { view-transition-name: porta-comprar; }
-.porta-lotes { view-transition-name: porta-lotes; }
-.porta-anunciar { view-transition-name: porta-anunciar; }
 @media (max-width: 860px) {
   .novos-cabeca { grid-template-columns: 1fr; }
   .portas { grid-template-columns: 1fr 1fr; }
@@ -210,9 +202,9 @@ main:focus { outline: none; }
 
 /* ---------- caminhos (Alugar, Comprar, Lotes) ---------- */
 .cabeca-caminho { --cena: none; background: linear-gradient(100deg, rgba(14, 26, 30, .88) 0 40%, rgba(14, 26, 30, .55)), var(--cena) center 55% / cover no-repeat, var(--grafite); color: var(--fundo); padding-block: clamp(2.5rem, 6vw, 4.5rem) clamp(2rem, 4vw, 3rem); }
-.caminho-aluguel .cabeca-caminho { --cena: url(../imagens/cenas/k4-setor-aluguel.webp); view-transition-name: porta-alugar; }
-.caminho-compra .cabeca-caminho { --cena: url(../imagens/cenas/k5-setor-venda.webp); view-transition-name: porta-comprar; }
-.caminho-lotes .cabeca-caminho { --cena: url(../imagens/cenas/k6-setor-lotes.webp); view-transition-name: porta-lotes; }
+.caminho-aluguel .cabeca-caminho { --cena: url(../imagens/cenas/k4-setor-aluguel.webp); }
+.caminho-compra .cabeca-caminho { --cena: url(../imagens/cenas/k5-setor-venda.webp); }
+.caminho-lotes .cabeca-caminho { --cena: url(../imagens/cenas/k6-setor-lotes.webp); }
 .pg-anunciar .cabeca-caminho { --cena: url(../imagens/cenas/k2-porta.webp); }
 @media (max-width: 760px) {
   .cabeca-caminho { background-image: linear-gradient(rgba(14, 26, 30, .82), rgba(14, 26, 30, .82)), var(--cena); }
